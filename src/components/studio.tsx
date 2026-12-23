@@ -45,6 +45,7 @@ type Frame = {
   resolution: Resolution;
   notes: string;
   direction: string;
+  shot: number;
   videoUrl?: string;
   videoStatus?: "idle" | "running" | "done" | "error";
   videoError?: string;
@@ -225,6 +226,7 @@ export function Studio() {
               notes: frame.notes,
               direction: frame.direction,
               variant: frame.variant,
+              shot: frame.shot,
             }),
             aspectRatio: frame.aspect,
             quality: frame.quality,
@@ -284,7 +286,7 @@ export function Studio() {
     setArmClear(false);
     const batchVariant = variant;
     setVariant((value) => value + 1);
-    const created: Frame[] = pack.scenes.map((scene) => {
+    const created: Frame[] = pack.scenes.map((scene, shot) => {
       const index = nextIndex.current;
       nextIndex.current += 1;
       return {
@@ -296,6 +298,7 @@ export function Studio() {
           classWord: settings.classWord,
           notes: settings.notes,
           caption: scene.caption,
+          shot,
         }),
         scene: scene.scene,
         status: "queued",
@@ -306,6 +309,7 @@ export function Studio() {
         resolution: settings.resolution,
         notes: settings.notes,
         direction: settings.direction,
+        shot,
       };
     });
     setFrames((current) => [...current, ...created]);
@@ -625,6 +629,9 @@ export function Studio() {
               })}
             </div>
             <p className="text-sm text-muted">{pack.blurb}</p>
+            <p className="text-sm text-muted">
+              Each frame turns the head a different way. A side the photo does not show is treated as symmetric.
+            </p>
           </fieldset>
 
           <fieldset className="flex flex-col gap-2">
@@ -730,6 +737,7 @@ export function Studio() {
                         classWord: settings.classWord,
                         notes: settings.notes,
                         caption: scene.caption,
+                        shot: index,
                       })}
                     </p>
                   </div>
@@ -868,7 +876,7 @@ export function Studio() {
               <p className="text-sm text-muted">
                 {openFrame.videoStatus === "running"
                   ? `Camera is circling${openFrame.videoProgress ? `, ${Math.round(openFrame.videoProgress)}%` : ""}.`
-                  : "One 10-second loop. The camera circles the person and lands back on this frame."}
+                  : "One 5-second loop. The camera circles once, the head turns through several directions, and both land back on this frame."}
               </p>
             </div>
             {openFrame.videoError && <p className="text-sm text-danger">{openFrame.videoError}</p>}

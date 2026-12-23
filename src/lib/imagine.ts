@@ -142,8 +142,10 @@ async function postEdit(apiKey: string, body: Record<string, unknown>): Promise<
 
 const ORBIT_PROMPT = [
   "One continuous shot. The camera makes a single smooth 360-degree orbit around the person, constant speed, no zoom, no cuts.",
-  "Start on this exact framing. End on this exact same camera position, pose, expression, clothes, lighting, and background so the clip loops seamlessly.",
-  "The person stays centered and full in frame. Only small natural motion: a breath, a blink, a slight weight shift. Do not walk, do not spin in place, do not change identity.",
+  "During the orbit the head changes direction several times: toward the person's left, then their right, a brief look up, a brief look down, then back.",
+  "If a turn shows a side of the face that is not clear in the source image, assume that side is symmetric. Do not invent a new eye, ear, jaw, mole, or scar.",
+  "Start on this exact framing and head angle. End on this exact same camera position, head angle, pose, expression, clothes, lighting, and background so the clip loops seamlessly.",
+  "The person stays centered and full in frame. The body stays planted apart from a breath and a slight weight shift. Do not walk, do not spin the whole body, do not change identity.",
   "Silent. No speech, music, or sound effects. No text, watermark, or extra people.",
 ].join(" ");
 
@@ -192,7 +194,7 @@ export const startOrbit = createServerFn({ method: "POST" })
           prompt: ORBIT_PROMPT,
           image: still,
           last_frame: still,
-          duration: 10,
+          duration: 5,
           resolution: "720p",
         }),
         signal: AbortSignal.timeout(60_000),
